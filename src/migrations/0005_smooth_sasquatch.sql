@@ -1,0 +1,1 @@
+ALTER TABLE "news" ALTER COLUMN "content" DROP NOT NULL;

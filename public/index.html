@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+<title>Forex Live Prices</title>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+<style>
+
+body{
+font-family: Arial;
+background:#111;
+color:white;
+text-align:center;
+}
+
+h1{
+margin-top:40px;
+}
+
+#prices{
+margin-top:30px;
+font-size:22px;
+}
+
+.pair{
+margin:10px;
+padding:10px;
+background:#1f1f1f;
+border-radius:8px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Forex Live Prices</h1>
+
+<div id="prices"></div>
+
+<script>
+
+console.log("🔥 JS cargado");
+
+const container = document.getElementById("prices");
+
+// SOCKET
+const socket = io();
+
+socket.on("connect", () => {
+  console.log("✅ Socket conectado");
+});
+
+socket.on("forex", (data) => {
+  console.log("📡 SOCKET:", data);
+  renderPrices(data);
+});
+
+// FETCH
+fetch("/api/forex/prices")
+  .then(res => res.json())
+  .then(data => {
+    console.log("📦 API:", data);
+    renderPrices(data);
+  })
+  .catch(err => {
+    console.log("❌ ERROR FETCH:", err);
+  });
+
+
+// RENDER
+function renderPrices(data){
+
+  console.log("🎯 RENDER:", data);
+
+  if(!data || Object.keys(data).length === 0){
+    container.innerHTML = "No hay datos...";
+    return;
+  }
+
+  container.innerHTML = "";
+
+  for(const pair in data){
+
+    const div = document.createElement("div");
+    div.className = "pair";
+    div.innerHTML = `${pair} : ${data[pair]}`;
+
+    container.appendChild(div);
+
+  }
+
+}
+
+</script>
+</body>
+
+</html>
